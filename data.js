@@ -1,7 +1,7 @@
 window.BUDGET_DATA = {
   "collected": 54644,
   "spent": 52922,
-  "fee": 0,
+  "fee": 3000,
   "cats": [
     [
       "Подарки",
