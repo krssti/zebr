@@ -1,6 +1,11 @@
 name: Sync Zebryata workbook
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-yandex.yml"
+      - "scripts/sync_yandex.py"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
