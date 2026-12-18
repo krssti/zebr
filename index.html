@@ -174,9 +174,12 @@ function render(){
       badgeEl.style.color = "#a32020";
     } else if(status && status.status === "ok"){
       var age = Date.now() - new Date(status.updatedAt).getTime();
-      badgeEl.textContent = (age > 3*60*60*1000 ? "⚠ Данные давно не обновлялись: " : "✓ Таблица синхронизирована: ") + last;
-      badgeEl.style.background = age > 3*60*60*1000 ? "#fff0cc" : "#d4f7d4";
-      badgeEl.style.color = age > 3*60*60*1000 ? "#8a5700" : "#1c7c1c";
+      var sourceDate = status.sourceModifiedAt ? new Date(status.sourceModifiedAt).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "неизвестна";
+      var sourceAge = status.sourceModifiedAt ? Date.now() - new Date(status.sourceModifiedAt).getTime() : Infinity;
+      var staleSource = sourceAge > 7*24*60*60*1000;
+      badgeEl.textContent = (staleSource ? "⚠ Исходная таблица старая (изменена: " : "✓ Источник изменён: ") + sourceDate + " · синхронизация: " + last;
+      badgeEl.style.background = staleSource || age > 3*60*60*1000 ? "#fff0cc" : "#d4f7d4";
+      badgeEl.style.color = staleSource || age > 3*60*60*1000 ? "#8a5700" : "#1c7c1c";
     } else {
       badgeEl.textContent = "Последние данные: " + last + " • проверка синхронизации ожидается";
     }
