@@ -1,7 +1,6 @@
 {
-  "status": "error",
-  "updatedAt": null,
-  "lastAttemptAt": "2026-12-18T22:52:27Z",
-  "lastError": "На листе «Статусы» не распознаны столбцы оплаты. Заголовки строки: ['Фамилия', 'Осталось внести, ₽']. Первые строки данных: [['АБРАМОВА', '0'], ['АКОПЯН', '0'], ['БУДНИК', '0']].",
-  "source": "Yandex Disk"
+  "status": "ok",
+  "updatedAt": "2026-12-18T22:57:26Z",
+  "source": "Yandex Disk",
+  "file": "Zebryata_site.xlsx"
 }
