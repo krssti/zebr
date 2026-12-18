@@ -131,7 +131,7 @@ function render(){
   document.getElementById("c1").textContent=fmt(DATA.collected);
   document.getElementById("c2").textContent=fmt(DATA.spent);
   document.getElementById("c3").textContent=fmt(DATA.collected-DATA.spent);
-  document.getElementById("c4").textContent=fmt(DATA.fee);
+  document.getElementById("c4").textContent=fmt(3000);
   
   function normCategory(v){return String(v||"").trim().toLowerCase().replace(/ё/g,"е")}
   var visibleCats=DATA.cats.filter(function(c){return normCategory(c[0]) !== "прочее"});
