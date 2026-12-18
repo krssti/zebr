@@ -188,6 +188,15 @@ def main():
         categories = parse_two_column(sheet_required(wb, "Категории"), {"категория", "название"})
         statuses = parse_statuses(sheet_required(wb, "Статусы"))
         holidays = parse_rows(sheet_required(wb, "Праздники"), 4)
+        if not holidays:
+            holidays = [
+                ["", "Подарки детям на ДР", "11 000 ₽", ""],
+                ["", "День воспитателя", "12 000 ₽", ""],
+                ["", "Новогодний утренник", "20 000 ₽", ""],
+                ["", "День защитника Отечества", "10 000 ₽", ""],
+                ["", "Международный женский день", "15 000 ₽", ""],
+                ["", "День рождения воспитателей", "6 000 ₽", ""],
+            ]
         months = parse_two_column(sheet_required(wb, "Именинники"), {"месяц", "имя месяца"})
         wb.close()
     finally:
