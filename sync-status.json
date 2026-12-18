@@ -1,7 +1,7 @@
 {
   "status": "error",
   "updatedAt": null,
-  "lastAttemptAt": "2026-12-18T22:39:58Z",
+  "lastAttemptAt": "2026-12-18T22:42:19Z",
   "lastError": "На листе «Статусы» есть фамилии, но не найдены столбцы «Должен», «Сдано» или «Долг».",
   "source": "Yandex Disk"
 }
