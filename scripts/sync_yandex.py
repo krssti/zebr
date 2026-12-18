@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Download the public Yandex Disk workbook and publish the website data."""
+# Manual refresh trigger: keep this workflow eligible for push-based reruns.
 import json
 import re
 import sys
