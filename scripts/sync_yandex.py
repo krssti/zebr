@@ -16,7 +16,6 @@ STATUS_FILE = ROOT / "sync-status.json"
 PUBLIC_URL = "https://disk.yandex.ru/d/ptTBhsfZMhVHBg"
 FILE_PATH = "/Zebryata_site.xlsx"
 API_URL = "https://cloud-api.yandex.net/v1/disk/public/resources/download"
-META_URL = "https://cloud-api.yandex.net/v1/disk/public/resources"
 
 
 def now_iso():
@@ -51,24 +50,6 @@ def sheet_required(wb, name):
     if name not in wb.sheetnames:
         raise ValueError(f"В книге отсутствует лист «{name}». Найдены: {', '.join(wb.sheetnames)}")
     return wb[name]
-
-
-def get_source_metadata():
-    response = requests.get(
-        META_URL,
-        params={"public_key": PUBLIC_URL, "path": FILE_PATH},
-        timeout=30,
-    )
-    response.raise_for_status()
-    payload = response.json()
-    modified = payload.get("modified")
-    if not modified:
-        raise ValueError("Яндекс Диск не вернул дату изменения исходного файла (modified).")
-    return {
-        "sourceModifiedAt": modified,
-        "sourceFileName": payload.get("name", "Zebryata_site.xlsx"),
-        "sourceFileSize": payload.get("size"),
-    }
 
 
 def download_workbook():
@@ -198,7 +179,6 @@ def json_safe(value):
 
 
 def main():
-    source_meta = get_source_metadata()
     content = download_workbook()
     tmp = ROOT / "Zebryata_site.xlsx"
     tmp.write_bytes(content)
@@ -227,14 +207,13 @@ def main():
         "holidays": [[json_safe(v) for v in row] for row in holidays],
         "months": months,
         "updatedAt": updated,
-        **source_meta,
     }
     DATA_FILE.write_text(
         "window.BUDGET_DATA = " + json.dumps(data, ensure_ascii=False, indent=2) + ";\n",
         encoding="utf-8",
     )
     STATUS_FILE.write_text(
-        json.dumps({"status": "ok", "updatedAt": updated, "source": "Yandex Disk", "file": "Zebryata_site.xlsx", **source_meta}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"status": "ok", "updatedAt": updated, "source": "Yandex Disk", "file": "Zebryata_site.xlsx"}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(f"OK: обновлены финансы, {len(categories)} категорий, {len(statuses)} фамилий, {len(holidays)} праздников, {len(months)} месяцев.")
