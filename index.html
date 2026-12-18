@@ -166,12 +166,26 @@ function render(){
   });
 
   var badgeEl = document.getElementById("sync");
-  if(DATA.updatedAt){
-    var dt = new Date(DATA.updatedAt);
-    badgeEl.textContent = "данные от " + dt.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-  } else {
-    badgeEl.textContent = "данные из заглушки — ждём синхронизации";
+  function showSyncStatus(status){
+    var last = DATA.updatedAt ? new Date(DATA.updatedAt).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : "нет успешной загрузки";
+    if(status && status.status === "error"){
+      badgeEl.textContent = "⚠ Ошибка синхронизации. Последние данные: " + last;
+      badgeEl.style.background = "#ffe0e0";
+      badgeEl.style.color = "#a32020";
+    } else if(status && status.status === "ok"){
+      var age = Date.now() - new Date(status.updatedAt).getTime();
+      badgeEl.textContent = (age > 3*60*60*1000 ? "⚠ Данные давно не обновлялись: " : "✓ Таблица синхронизирована: ") + last;
+      badgeEl.style.background = age > 3*60*60*1000 ? "#fff0cc" : "#d4f7d4";
+      badgeEl.style.color = age > 3*60*60*1000 ? "#8a5700" : "#1c7c1c";
+    } else {
+      badgeEl.textContent = "Последние данные: " + last + " • проверка синхронизации ожидается";
+    }
   }
+  showSyncStatus(null);
+  fetch("sync-status.json?ts=" + Date.now(), {cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("status unavailable"); return r.json(); })
+    .then(showSyncStatus)
+    .catch(function(){ showSyncStatus(null); });
 }
 
 function check(){
