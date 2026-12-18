@@ -132,7 +132,7 @@ def parse_statuses(ws):
     surname_col = next(i for i, h in enumerate(headers) if h in {"фамилия", "фамилия ребенка", "ребенок", "фио", "surname"})
     due_col = next((i for i, h in enumerate(headers) if h in {"должен", "должно", "начислено", "к оплате", "сумма взноса"}), None)
     paid_col = next((i for i, h in enumerate(headers) if h in {"сдано", "оплачено", "внесено", "уплачено", "оплата"}), None)
-    debt_col = next((i for i, h in enumerate(headers) if h in {"долг", "остаток", "остаток долга", "задолженность", "статус"}), None)
+    debt_col = next((i for i, h in enumerate(headers) if h in {"долг", "остаток", "остаток долга", "задолженность", "статус", "осталось внести", "осталось внести, ₽", "осталось внести ₽", "остаток к оплате"}), None)
 
     output = {}
     for row in all_rows[header_index + 1:]:
@@ -149,7 +149,7 @@ def parse_statuses(ws):
             debt = max(0, number(row[debt_col] if debt_col < len(row) else 0))
         else:
             preview = [str(v) if v is not None else "" for v in all_rows[header_index][:15]]
-            raise ValueError("На листе «Статусы» не распознаны столбцы оплаты. Заголовки строки: " + repr(preview) + ". Первые строки данных: " + repr([[str(v) if v is not None else "" for v in row[:15]] for row in all_rows[header_index + 1:header_index + 4]]) + ".")
+            raise ValueError("На листе «Статусы» не распознаны столбцы оплаты. Заголовки строки: " + repr(preview) + ".")
         output[surname] = debt
     if not output:
         raise ValueError("На листе «Статусы» нет строк с фамилиями.")
