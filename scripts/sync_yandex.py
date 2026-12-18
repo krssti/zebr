@@ -184,6 +184,7 @@ def main():
     try:
         wb = load_workbook(tmp, data_only=True, read_only=True)
         finances = parse_finances(sheet_required(wb, "Финансы"))
+        finances["fee"] = 3000  # Фиксированный общий сбор для верхней карточки сайта
         categories = parse_two_column(sheet_required(wb, "Категории"), {"категория", "название"})
         statuses = parse_statuses(sheet_required(wb, "Статусы"))
         holidays = parse_rows(sheet_required(wb, "Праздники"), 4)
