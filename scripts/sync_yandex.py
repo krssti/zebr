@@ -148,7 +148,8 @@ def parse_statuses(ws):
         elif debt_col is not None:
             debt = max(0, number(row[debt_col] if debt_col < len(row) else 0))
         else:
-            raise ValueError("На листе «Статусы» есть фамилии, но не найдены столбцы «Должен», «Сдано» или «Долг».")
+            preview = [str(v) if v is not None else "" for v in all_rows[header_index][:15]]
+            raise ValueError("На листе «Статусы» не распознаны столбцы оплаты. Заголовки строки: " + repr(preview) + ". Первые строки данных: " + repr([[str(v) if v is not None else "" for v in row[:15]] for row in all_rows[header_index + 1:header_index + 4]]) + ".")
         output[surname] = debt
     if not output:
         raise ValueError("На листе «Статусы» нет строк с фамилиями.")
