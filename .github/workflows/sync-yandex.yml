@@ -1,0 +1,53 @@
+name: Sync Zebryata workbook
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zebryata-yandex-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install parser
+        run: python -m pip install --disable-pip-version-check requests openpyxl
+
+      - name: Download and convert workbook
+        id: sync
+        continue-on-error: true
+        run: python scripts/sync_yandex.py
+
+      - name: Commit refreshed website data and sync status
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js sync-status.json
+          if git diff --cached --quiet; then
+            echo "No website data changes."
+          else
+            git commit -m "Sync website data from Yandex Disk"
+            git push
+          fi
+
+      - name: Mark failed synchronization
+        if: steps.sync.outcome == 'failure'
+        run: |
+          echo "The workbook sync failed. See the Download and convert workbook step above."
+          exit 1
