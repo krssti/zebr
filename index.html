@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бюджет группы «Зебрята»</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Comic Sans MS','Segoe UI',sans-serif;background:#fff8ec;color:#3a2e2a;padding-bottom:30px}
+header{background:repeating-linear-gradient(135deg,#1c1c1c 0 20px,#fff 20px 40px);padding:20px 10px;text-align:center}
+header h1{color:#fff;text-shadow:0 2px 4px #000;font-size:26px}
+#zebra{font-size:72px;display:inline-block;animation:hop 1.6s ease-in-out infinite;cursor:pointer}
+@keyframes hop{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px) rotate(-4deg)}60%{transform:translateY(0)}}
+.spin{animation:spin .6s linear!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+#sync{margin-top:8px;font-size:12px;padding:4px 12px;border-radius:12px;display:inline-block;background:#d4f7d4;color:#1c7c1c;max-width:95%;word-break:break-word}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.card{border-radius:20px;padding:14px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.card .n{font-size:22px;font-weight:bold;margin-top:4px}
+.card .t{font-size:13px;opacity:.85}
+.g1{background:#c9f2c7}.g2{background:#ffd6e0}.g3{background:#d6e6ff}.g4{background:#ffe4b8}
+section{background:#fff;border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+section h2{font-size:18px;margin-bottom:10px}
+.parentbox{background:#fff3b8;border:3px dashed #e0a800}
+.parentbox input{width:100%;padding:12px;font-size:17px;border:2px solid #e0a800;border-radius:12px;margin:10px 0}
+.parentbox button{width:100%;padding:12px;font-size:17px;font-weight:bold;border:none;border-radius:12px;background:#e0a800;color:#fff}
+#result{margin-top:10px;font-size:16px;font-weight:bold;text-align:center}
+.restnote{margin-top:10px;font-size:14px;background:#fff;border-radius:12px;padding:8px 10px}
+
+/* Стили для красивых полосок */
+.bar-row { margin-bottom: 10px; }
+.bar-title { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; font-weight: bold; }
+.bar-bg { background: #f0e6d8; border-radius: 12px; height: 24px; overflow: hidden; position: relative; }
+.bar-fill { height: 100%; border-radius: 12px; display: flex; align-items: center; padding-left: 10px; color: #fff; font-size: 12px; white-space: nowrap; }
+
+#donut{width:150px;height:150px;border-radius:50%;margin:14px auto;position:relative}
+#donut::after{content:"";position:absolute;inset:35px;background:#fff;border-radius:50%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:8px 4px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+th{color:#999;font-weight:normal;font-size:12px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.month{background:#fdf3e0;border-radius:14px;padding:10px;text-align:center;font-size:13px}
+.month.cur{background:#ffe4b8;outline:2px solid #e0a800}
+.done li{margin:8px 0;list-style:none}
+footer{text-align:center;padding:18px;font-size:14px;color:#8a7a70}
+footer a{color:#8a7a70;font-weight:bold;text-decoration:none}
+footer a:hover{text-decoration:underline;color:#e0a800}
+.confetti{position:fixed;top:-30px;font-size:22px;pointer-events:none;animation:fall 2.6s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.4}}
+</style>
+</head>
+<body>
+<header>
+<div id="zebra" onclick="this.classList.add('spin');setTimeout(function(){this.classList.remove('spin')},600)">🦓</div>
+<h1>Бюджет группы «Зебрята»</h1>
+<div id="sync">данные загружены</div>
+</header>
+<div class="wrap">
+<div class="cards">
+<div class="card g1"><div class="t">🦓 Собрано</div><div class="n" id="c1"></div></div>
+<div class="card g2"><div class="t">🎈 Потрачено</div><div class="n" id="c2"></div></div>
+<div class="card g3"><div class="t">💰 Остаток</div><div class="n" id="c3"></div></div>
+<div class="card g4"><div class="t">🌟 Общий сбор</div><div class="n" id="c4"></div></div>
+</div>
+<section class="parentbox">
+<h2>🔎 Для родителей</h2>
+<p>Общий сбор — <b>3 000 ₽</b> на ребёнка. Но вы можете прислать <b>любую сумму</b> — мы её обязательно учтём!</p>
+<input id="fam" placeholder="Введите фамилию ребёнка (например: Иванов )">
+<button onclick="check()">Проверить взнос</button>
+<div id="result"></div>
+<div class="restnote" id="restnote"></div>
+</section>
+<section>
+<h2>📊 Траты по категориям</h2>
+<div id="bars"></div>
+<div id="donut"></div>
+<p style="text-align:center;font-size:12px;color:#999" id="spendnote"></p>
+</section>
+<section>
+<h2>🎉 План праздников</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Дата</th>
+      <th>Название праздника</th>
+      <th>План, ₽</th>
+      <th>Факт, ₽</th>
+    </tr>
+  </thead>
+  <tbody id="hol"></tbody>
+</table>
+</section>
+<section>
+<h2>🎂 Именинники по месяцам</h2>
+<div class="months" id="mon"></div>
+</section>
+<section>
+<h2>✅ Что уже сделано</h2>
+<ul class="done">
+<li>🛠 Обновили группу: ковёр, швабра, коврик, звонок, метёлка</li>
+<li>🎁 Подарили детям: книжки, наклейки, пазлы, поп-ит</li>
+<li>🪣 Купили лопатки для прогулок</li>
+<li>💐 Поздравили воспитателя на День воспитателя</li>
+</ul>
+</section>
+
+<footer>Страничку сделала <a href="https://t.me/kristinaprotebya" target="_blank">kristinakossti</a> 💜</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+var DATA = window.BUDGET_DATA || {collected:0,spent:0,fee:0,cats:[],status:{},holidays:[],months:[]};
+var COLORS=["#ff8fab","#7ec8e3","#b5e48c","#c8a2c8","#ffd166","#9bd0a5"];
+
+function fmt(n){return Math.round(n).toLocaleString("ru-RU")+" \u20BD"}
+
+function render(){
+  document.getElementById("c1").textContent=fmt(DATA.collected);
+  document.getElementById("c2").textContent=fmt(DATA.spent);
+  document.getElementById("c3").textContent=fmt(DATA.collected-DATA.spent);
+  document.getElementById("c4").textContent=fmt(DATA.fee);
+  
+  var tot=0; DATA.cats.forEach(function(c){tot+=c[1]});
+  var b=document.getElementById("bars");b.innerHTML="";
+  
+  // Красивый рендер полосок
+  DATA.cats.forEach(function(c,i){
+    var p = tot > 0 ? Math.round(c[1]/tot*100) : 0;
+    var d = document.createElement("div");
+    d.className = "bar-row";
+    d.innerHTML = `
+      <div class="bar-title">
+        <span>${c[0]}</span>
+        <span>${fmt(c[1])} (${p}%)</span>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-fill" style="width:${p}%; background:${COLORS[i%COLORS.length]}"></div>
+      </div>
+    `;
+    b.appendChild(d);
+  });
+
+  var g="",acc=0;
+  DATA.cats.forEach(function(c,i){var a=acc;acc+=c[1];g+=COLORS[i%COLORS.length]+" "+(a/tot*100).toFixed(1)+"% "+(acc/tot*100).toFixed(1)+"%,"});
+  document.getElementById("donut").style.background="conic-gradient("+g.replace(/,$/,"")+")";
+  var kids=Object.keys(DATA.status).length||1;
+  document.getElementById("spendnote").textContent="Итого потрачено: "+fmt(DATA.spent)+" · на 1 ребёнка: "+(DATA.spent/kids).toFixed(2)+" \u20BD";
+  var debt=0;for(var k in DATA.status)debt+=DATA.status[k];
+  document.getElementById("restnote").textContent="\uD83D\uDCA1 Осталось внести по всей группе: "+fmt(debt)+". Перевод любой суммы — это уже помощь \uD83D\uDC9B";
+
+  // Рендер таблицы праздников (4 колонки)
+  var h=document.getElementById("hol");h.innerHTML="";
+  DATA.holidays.forEach(function(r){
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td>";
+    h.appendChild(tr)
+  });
+
+  var m=document.getElementById("mon");m.innerHTML="";
+  var now=new Date().getMonth();
+  DATA.months.forEach(function(r,i){
+    var d=document.createElement("div");d.className="month"+(i===now?" cur":"");
+    d.innerHTML=r[0]+"<br><b>"+r[1]+"</b>"+(r[1]>0?" 🎂":"");
+    m.appendChild(d)
+  });
+
+  var badgeEl = document.getElementById("sync");
+  if(DATA.updatedAt){
+    var dt = new Date(DATA.updatedAt);
+    badgeEl.textContent = "данные от " + dt.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  } else {
+    badgeEl.textContent = "данные из заглушки — ждём синхронизации";
+  }
+}
+
+function check(){
+  var v=document.getElementById("fam").value.trim().toLowerCase();
+  var r=document.getElementById("result");
+  if(!v){r.textContent="Введите фамилию 🙂";return}
+  var found=null;
+  for(var k in DATA.status){if(k.indexOf(v)>-1||v.indexOf(k)>-1){found=k;break}}
+  if(found===null){r.textContent="Фамилия не найдена";return}
+  var d=DATA.status[found];
+  if(d>0){r.textContent="🟠 Есть недоплата — "+fmt(d)} 
+  else{r.textContent="Всё сдано ✅";confetti()}
+}
+
+function confetti(){
+  var e=["\uD83C\uDF89","✨","\uD83D\uDC9B","\uD83E\uDD93"];
+  for(var i=0;i<24;i++){var s=document.createElement("div");s.className="confetti";
+    s.textContent=e[i%e.length];s.style.left=Math.random()*100+"vw";
+    s.style.animationDelay=(Math.random()*0.8)+"s";document.body.appendChild(s);
+    (function(x){setTimeout(function(){x.remove()},3400)})(s)}
+}
+
+render();
+</script>
+</body>
+</html>
