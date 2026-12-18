@@ -104,5 +104,8 @@ window.BUDGET_DATA = {
       1
     ]
   ],
-  "updatedAt": "2026-12-18T22:58:56Z"
+  "updatedAt": "2026-12-18T23:02:54Z",
+  "sourceModifiedAt": "2026-12-18T22:44:03+00:00",
+  "sourceFileName": "Zebryata_site.xlsx",
+  "sourceFileSize": 12346
 };
