@@ -56,6 +56,18 @@ footer a{color:#8a7a70;font-weight:bold;text-decoration:none}
 footer a:hover{text-decoration:underline;color:#e0a800}
 .confetti{position:fixed;top:-30px;font-size:22px;pointer-events:none;animation:fall 2.6s linear forwards;z-index:9}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.4}}
+/* Минималистичный план праздников */
+#holidays-table{width:100%;border-collapse:separate;border-spacing:0 7px;table-layout:fixed;font-size:14px}
+#holidays-table th{padding:4px 10px 7px;color:#9a8d83;font-size:11px;font-weight:600;letter-spacing:.04em;text-align:left;text-transform:uppercase}
+#holidays-table th:last-child{text-align:right;width:82px}
+#holidays-table td{background:#fff8ef;padding:11px 10px;line-height:1.35;overflow-wrap:anywhere}
+#holidays-table td:first-child{border-radius:11px 0 0 11px;color:#51443d}
+#holidays-table td:last-child{border-radius:0 11px 11px 0;text-align:right;font-weight:700;color:#8b6849;white-space:nowrap}
+#holidays-table .empty{border-radius:11px;text-align:center;color:#9a8d83;font-weight:400;padding:15px}
+.done{list-style:none;padding:0;display:grid;gap:9px}
+.done li{background:#fff8ef;border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.45}
+.done li strong{color:#59483d}
+
 </style>
 </head>
 <body>
@@ -87,15 +99,8 @@ footer a:hover{text-decoration:underline;color:#e0a800}
 </section>
 <section>
 <h2>🎉 План праздников</h2>
-<table>
-  <thead>
-    <tr>
-      <th>Дата</th>
-      <th>Название праздника</th>
-      <th>План, ₽</th>
-      <th>Факт, ₽</th>
-    </tr>
-  </thead>
+<table id="holidays-table">
+  <thead><tr><th>Название праздника</th><th>План</th></tr></thead>
   <tbody id="hol"></tbody>
 </table>
 </section>
@@ -106,8 +111,9 @@ footer a:hover{text-decoration:underline;color:#e0a800}
 <section>
 <h2>✅ Что уже сделано</h2>
 <ul class="done">
-<li>🎄 Отпраздновали Новый год</li>
-<li>🎁 Подарили саду: ковёр, швабру, звонок и лопаты</li>
+<li>🎄 <strong>Весело встретили Новый год!</strong> Праздник получился тёплым, радостным и по-настоящему волшебным.</li>
+<li>🎁 <strong>Дети получили подарки</strong> и унесли домой новогоднее настроение.</li>
+<li>💛 <strong>Порадовали наш детский сад полезными подарками:</strong> ковром, шваброй, звонком и лопатами.</li>
 </ul>
 </section>
 
@@ -161,13 +167,16 @@ function render(){
   var h=document.getElementById("hol");h.innerHTML="";
   if(!DATA.holidays || !DATA.holidays.length){
     var empty=document.createElement("tr");
-    empty.innerHTML='<td colspan="4" style="text-align:center;color:#8a7a70;padding:16px">В таблице пока нет строк с планом праздников</td>';
+    empty.innerHTML='<td colspan="2" class="empty">Праздничные планы скоро появятся ✨</td>';
     h.appendChild(empty);
   } else {
     DATA.holidays.forEach(function(r){
       var tr=document.createElement("tr");
-      for(var i=0;i<4;i++){var td=document.createElement("td");td.textContent=r[i] == null ? "" : r[i];tr.appendChild(td)}
-      h.appendChild(tr)
+      var name=document.createElement("td");
+      var plan=document.createElement("td");
+      name.textContent=r[1] == null ? (r[0] == null ? "" : r[0]) : r[1];
+      plan.textContent=(r[2] == null || r[2] === "") ? "—" : (typeof r[2] === "number" ? fmt(r[2]) : r[2]);
+      tr.appendChild(name);tr.appendChild(plan);h.appendChild(tr);
     });
   }
 
