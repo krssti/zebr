@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: '0 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'parse.js'
+      - 'package.json'
+      - '.github/workflows/update-data.yml'
 
 permissions:
   contents: write
@@ -17,15 +23,25 @@ jobs:
         with:
           node-version: '20'
       - run: npm install
-      - run: node parse.js
-      - name: Commit & push
+      - name: Download and parse spreadsheet
+        run: node parse.js
+      - name: Save sync success status
+        if: success()
+        run: |
+          echo "{\"status\":\"ok\",\"updatedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > sync-status.json
+      - name: Save sync failure status
+        if: failure()
+        run: |
+          echo "{\"status\":\"error\",\"updatedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"message\":\"Не удалось прочитать таблицу Яндекс Диска или обработать файл\"}" > sync-status.json
+      - name: Commit data and sync status
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet data.js; then
+          git add data.js sync-status.json
+          if git diff --cached --quiet; then
             echo "Изменений нет"
           else
-            git add data.js
-            git commit -m "Автообновление данных"
+            git commit -m "Обновление данных и статуса синхронизации"
             git push
           fi
