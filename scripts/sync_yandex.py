@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Download the public Yandex Disk workbook and publish the website data."""
 import json
-import os
 import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlparse
 
 import requests
 from openpyxl import load_workbook
@@ -37,7 +35,10 @@ def number(value):
     if not raw:
         return 0
     if "," in raw and "." not in raw:
-        raw = raw.replace(",", ".")
+        # In Russian workbooks, comma may be a decimal separator; a three-digit
+        # suffix is treated as a thousands separator (e.g. 11,000 -> 11000).
+        tail = raw.rsplit(",", 1)[1]
+        raw = raw.replace(",", "") if len(tail) == 3 else raw.replace(",", ".")
     elif "," in raw and "." in raw:
         raw = raw.replace(",", "")
     result = float(raw)
