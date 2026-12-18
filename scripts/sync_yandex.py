@@ -13,8 +13,8 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parents[1]
 DATA_FILE = ROOT / "data.js"
 STATUS_FILE = ROOT / "sync-status.json"
-PUBLIC_URL = "https://disk.yandex.ru/d/ptTBhsfZMhVHBg"
-FILE_PATH = "/Zebryata_site.xlsx"
+PUBLIC_URL = "https://disk.yandex.ru/i/smZoj4YDQxs4sg"
+FILE_PATH = None
 API_URL = "https://cloud-api.yandex.net/v1/disk/public/resources/download"
 
 
@@ -53,11 +53,10 @@ def sheet_required(wb, name):
 
 
 def download_workbook():
-    response = requests.get(
-        API_URL,
-        params={"public_key": PUBLIC_URL, "path": FILE_PATH},
-        timeout=30,
-    )
+    params = {"public_key": PUBLIC_URL}
+    if FILE_PATH:
+        params["path"] = FILE_PATH
+    response = requests.get(API_URL, params=params, timeout=30)
     response.raise_for_status()
     payload = response.json()
     href = payload.get("href")
@@ -213,7 +212,7 @@ def main():
         encoding="utf-8",
     )
     STATUS_FILE.write_text(
-        json.dumps({"status": "ok", "updatedAt": updated, "source": "Yandex Disk", "file": "Zebryata_site.xlsx"}, ensure_ascii=False, indent=2) + "\n",
+        json.dumps({"status": "ok", "updatedAt": updated, "source": "Yandex Disk", "file": "актуальная таблица по новой ссылке Яндекс Диска"}, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(f"OK: обновлены финансы, {len(categories)} категорий, {len(statuses)} фамилий, {len(holidays)} праздников, {len(months)} месяцев.")
