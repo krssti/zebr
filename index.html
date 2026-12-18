@@ -36,7 +36,15 @@ section h2{font-size:18px;margin-bottom:10px}
 
 #donut{width:150px;height:150px;border-radius:50%;margin:14px auto;position:relative}
 #donut::after{content:"";position:absolute;inset:35px;background:#fff;border-radius:50%}
-table{width:100%;border-collapse:collapse;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+#hol td,#hol th{overflow-wrap:anywhere;padding:10px 7px}
+#hol th{background:#fff8ec;color:#6d5c50;font-weight:bold}
+#hol td{line-height:1.35}
+#hol tr:nth-child(even){background:#fffaf2}
+#hol td:nth-child(1){width:19%}
+#hol td:nth-child(2){width:41%}
+#hol td:nth-child(3),#hol td:nth-child(4){width:20%;text-align:right}
+@media(max-width:480px){#hol td,#hol th{padding:8px 4px;font-size:12px}}
 td,th{padding:8px 4px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
 th{color:#999;font-weight:normal;font-size:12px}
 .months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -98,10 +106,8 @@ footer a:hover{text-decoration:underline;color:#e0a800}
 <section>
 <h2>✅ Что уже сделано</h2>
 <ul class="done">
-<li>🛠 Обновили группу: ковёр, швабра, коврик, звонок, метёлка</li>
-<li>🎁 Подарили детям: книжки, наклейки, пазлы, поп-ит</li>
-<li>🪣 Купили лопатки для прогулок</li>
-<li>💐 Поздравили воспитателя на День воспитателя</li>
+<li>🎄 Отпраздновали Новый год</li>
+<li>🎁 Подарили саду: ковёр, швабру, звонок и лопаты</li>
 </ul>
 </section>
 
@@ -121,11 +127,13 @@ function render(){
   document.getElementById("c3").textContent=fmt(DATA.collected-DATA.spent);
   document.getElementById("c4").textContent=fmt(DATA.fee);
   
-  var tot=0; DATA.cats.forEach(function(c){tot+=c[1]});
+  function normCategory(v){return String(v||"").trim().toLowerCase().replace(/ё/g,"е")}
+  var visibleCats=DATA.cats.filter(function(c){return normCategory(c[0]) !== "прочее"});
+  var tot=0; visibleCats.forEach(function(c){tot+=c[1]});
   var b=document.getElementById("bars");b.innerHTML="";
   
   // Красивый рендер полосок
-  DATA.cats.forEach(function(c,i){
+  visibleCats.forEach(function(c,i){
     var p = tot > 0 ? Math.round(c[1]/tot*100) : 0;
     var d = document.createElement("div");
     d.className = "bar-row";
@@ -142,7 +150,7 @@ function render(){
   });
 
   var g="",acc=0;
-  DATA.cats.forEach(function(c,i){var a=acc;acc+=c[1];g+=COLORS[i%COLORS.length]+" "+(a/tot*100).toFixed(1)+"% "+(acc/tot*100).toFixed(1)+"%,"});
+  visibleCats.forEach(function(c,i){var a=acc;acc+=c[1];g+=COLORS[i%COLORS.length]+" "+(a/tot*100).toFixed(1)+"% "+(acc/tot*100).toFixed(1)+"%,"});
   document.getElementById("donut").style.background="conic-gradient("+g.replace(/,$/,"")+")";
   var kids=Object.keys(DATA.status).length||1;
   document.getElementById("spendnote").textContent="Итого потрачено: "+fmt(DATA.spent)+" · на 1 ребёнка: "+(DATA.spent/kids).toFixed(2)+" \u20BD";
@@ -151,11 +159,17 @@ function render(){
 
   // Рендер таблицы праздников (4 колонки)
   var h=document.getElementById("hol");h.innerHTML="";
-  DATA.holidays.forEach(function(r){
-    var tr=document.createElement("tr");
-    tr.innerHTML="<td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td>";
-    h.appendChild(tr)
-  });
+  if(!DATA.holidays || !DATA.holidays.length){
+    var empty=document.createElement("tr");
+    empty.innerHTML='<td colspan="4" style="text-align:center;color:#8a7a70;padding:16px">В таблице пока нет строк с планом праздников</td>';
+    h.appendChild(empty);
+  } else {
+    DATA.holidays.forEach(function(r){
+      var tr=document.createElement("tr");
+      for(var i=0;i<4;i++){var td=document.createElement("td");td.textContent=r[i] == null ? "" : r[i];tr.appendChild(td)}
+      h.appendChild(tr)
+    });
+  }
 
   var m=document.getElementById("mon");m.innerHTML="";
   var now=new Date().getMonth();
