@@ -141,5 +141,5 @@ window.BUDGET_DATA = {
       1
     ]
   ],
-  "updatedAt": "2026-12-23T19:04:00Z"
+  "updatedAt": "2026-12-23T19:53:51Z"
 };
